@@ -7,6 +7,7 @@ import gradio as gr
 
 from . import DISCLAIMER, __version__
 from .cli import EXAMPLES
+from .consent import close_gate, open_gate
 from .evaluate import fairness_check, run_evaluation
 from .imaging import IMAGING_DISCLAIMER, NoVisionBackend, analyse
 from .patient import PATIENT_DISCLAIMER, PatientAssistant
@@ -101,6 +102,7 @@ def build_app(agent, patient=None, vision=None):
         return run_evaluation(agent), fairness_check(agent)
 
     with gr.Blocks(title="UroAgent") as demo:
+        main = open_gate("UroAgent")   # research-use notice before anything else
         gr.Markdown(f"# UroAgent v{__version__}\nMulti-agent decision support for overactive bladder (OAB), "
                     f"bladder pain syndrome (BPS) and urinary tract infection (UTI).\n\n**{DISCLAIMER}**")
         thread = gr.State(lambda: str(uuid.uuid4())[:8])   # a fresh thread per visitor
@@ -202,6 +204,7 @@ def build_app(agent, patient=None, vision=None):
                 gr.Markdown(ABOUT)
         for button, tab_id in tiles:      # each 3D tile opens its tab
             button.click(lambda t=tab_id: gr.Tabs(selected=t), None, tabs)
+        close_gate(main)
     _attach_style(demo)
     return demo
 

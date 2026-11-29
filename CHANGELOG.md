@@ -1,5 +1,6 @@
 ## [Unreleased]
 ### Added
+- Research-use notice: visitors must read and accept a short statement (prototype, not for patient care, no real patient details) before the tool opens, and a reminder stays at the top of every screen.
 - Click-to-load samples in the imaging tab: three computer-drawn CT teaching phantoms (SPC balloon, bladder wall mass, dilated ureters with a stone) and three fictional reports (cystoscopy, PI-RADS 4 prostate MRI, CT urogram).
 ### Fixed
 - The report reader now tells a stone in the kidney or ureter apart from a bladder stone.
