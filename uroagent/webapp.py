@@ -105,6 +105,7 @@ def build_app(agent, patient=None, vision=None):
         main = open_gate("UroAgent")   # research-use notice before anything else
         gr.Markdown(f"# UroAgent v{__version__}\nMulti-agent decision support for overactive bladder (OAB), "
                     f"bladder pain syndrome (BPS) and urinary tract infection (UTI).\n\n**{DISCLAIMER}**")
+        gr.Button("💬 Give feedback (short anonymous form)", link=FEEDBACK_FORM_URL, variant="secondary", size="sm")
         thread = gr.State(lambda: str(uuid.uuid4())[:8])   # a fresh thread per visitor
         psession = gr.State(lambda: str(uuid.uuid4())[:8])
         with gr.Tabs(selected="home") as tabs:
@@ -202,11 +203,21 @@ def build_app(agent, patient=None, vision=None):
                 b.click(evaluate, None, [t1, t2])
             with gr.Tab("About", id="about"):
                 gr.Markdown(ABOUT)
+            with gr.Tab("Feedback", id="feedback"):
+                gr.Markdown("Your view matters most on **usefulness** and **what a real tool would need**. The feedback "
+                            "form takes about 5-10 minutes, is anonymous and opens in a new tab with UroAgent already "
+                            "selected. Please do not enter any patient information.")
+                gr.Button("💬 Give feedback (Microsoft Form)", link=FEEDBACK_FORM_URL, variant="primary")
         for button, tab_id in tiles:      # each 3D tile opens its tab
             button.click(lambda t=tab_id: gr.Tabs(selected=t), None, tabs)
         close_gate(main)
     _attach_style(demo)
     return demo
+
+
+# Shared clinician feedback form for all five AI agent apps; this link pre-selects "UroAgent" in question 1.
+FEEDBACK_FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=avQQIp-I0UecSYeCHmv1UQ3bz4pAts1IrL2vItohW7FUM1FKN0JERjNON0lPSEpMWU5CSFVDSzY1VS4u"
+                     "&r2f3eb0c5080a474b989b28d08591d169=%22UroAgent%22")
 
 
 def _attach_style(demo):
