@@ -106,6 +106,9 @@ def build_app(agent, patient=None, vision=None):
         gr.Markdown(f"# UroAgent v{__version__}\nMulti-agent decision support for overactive bladder (OAB), "
                     f"bladder pain syndrome (BPS) and urinary tract infection (UTI).\n\n**{DISCLAIMER}**")
         gr.Button("💬 Give feedback (short anonymous form)", link=FEEDBACK_FORM_URL, variant="secondary", size="sm")
+        if WHY_AGENTS_VIDEO_ID:
+            with gr.Accordion("▶ Why AI agents? Benefits and safety, with Trust-Sentinel", open=False):
+                gr.HTML(video_html(WHY_AGENTS_VIDEO_ID, "Why AI agents? Benefits and safety, with Trust-Sentinel"))
         thread = gr.State(lambda: str(uuid.uuid4())[:8])   # a fresh thread per visitor
         psession = gr.State(lambda: str(uuid.uuid4())[:8])
         with gr.Tabs(selected="home") as tabs:
@@ -218,6 +221,20 @@ def build_app(agent, patient=None, vision=None):
 # Shared clinician feedback form for all five AI agent apps; this link pre-selects "UroAgent" in question 1.
 FEEDBACK_FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=avQQIp-I0UecSYeCHmv1UQ3bz4pAts1IrL2vItohW7FUM1FKN0JERjNON0lPSEpMWU5CSFVDSzY1VS4u"
                      "&r2f3eb0c5080a474b989b28d08591d169=%22UroAgent%22")
+
+# Shared video for all the AI agent apps: why AI agents, their benefits and safety, shown with Trust-Sentinel.
+# Set to "" to hide the panel. Uses youtube-nocookie.com so no tracking cookies are set until the viewer presses play.
+WHY_AGENTS_VIDEO_ID = "k60rONKJUDI"
+
+
+def video_html(video_id: str, title: str) -> str:
+    """A responsive 16:9 YouTube player with a plain link underneath, in case a network blocks embedded video."""
+    return ('<div style="max-width:760px;margin:0 auto"><div style="position:relative;padding-top:56.25%">'
+            f'<iframe src="https://www.youtube-nocookie.com/embed/{video_id}?rel=0" title="{title}" loading="lazy" '
+            'allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px"></iframe></div>'
+            f'<p style="text-align:center">Cannot see the video? <a href="https://youtu.be/{video_id}" target="_blank" '
+            'rel="noopener">Watch it on YouTube</a>.</p></div>')
 
 
 def _attach_style(demo):
