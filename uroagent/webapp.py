@@ -101,7 +101,8 @@ def build_app(agent, patient=None, vision=None):
     def evaluate():
         return run_evaluation(agent), fairness_check(agent)
 
-    with gr.Blocks(title="UroAgent") as demo:
+    with gr.Blocks(title="UroAgent", **usage_blocks_kw("uroagent")) as demo:
+        usage_launch_patch(demo, "uroagent")
         main = open_gate("UroAgent")   # research-use notice before anything else
         gr.Markdown(f"# UroAgent v{__version__}\nMulti-agent decision support for overactive bladder (OAB), "
                     f"bladder pain syndrome (BPS) and urinary tract infection (UTI).\n\n**{DISCLAIMER}**")
@@ -224,6 +225,40 @@ def build_app(agent, patient=None, vision=None):
 # Shared clinician feedback form for all five AI agent apps; this link pre-selects "UroAgent" in question 1.
 FEEDBACK_FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=avQQIp-I0UecSYeCHmv1UQ3bz4pAts1IrL2vItohW7FUM1FKN0JERjNON0lPSEpMWU5CSFVDSzY1VS4u"
                      "&r2f3eb0c5080a474b989b28d08591d169=%22UroAgent%22")
+
+
+# Anonymous usage counting with GoatCounter (goatcounter.com): page visits and button clicks for each app,
+# with no cookies and no personal data. Visits are counted as "<app>/home" and clicks as "<app>/click/<button label>".
+GOATCOUNTER_URL = "https://muthu-ai-apps.goatcounter.com/count"
+
+
+def usage_head(app_key: str) -> str:
+    """Script tags for the page <head> that count visits and button clicks for this app."""
+    return ("<script>window.goatcounter={path:function(p){return '" + app_key + "'+(p==='/'?'/home':p);}};"
+            "document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,a');"
+            "if(!b||!window.goatcounter||!window.goatcounter.count)return;"
+            "var t=(b.innerText||b.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim().slice(0,60);"
+            "if(t)window.goatcounter.count({path:'" + app_key + "/click/'+t,title:t,event:true});});</script>"
+            '<script data-goatcounter="' + GOATCOUNTER_URL + '" async src="https://gc.zgo.at/count.js"></script>')
+
+
+def usage_blocks_kw(app_key: str) -> dict:
+    """Gradio 4 and 5 take extra <head> tags in gr.Blocks(); Gradio 6 takes them in launch() (see usage_launch_patch)."""
+    import inspect
+    return {"head": usage_head(app_key)} if "head" in inspect.signature(gr.Blocks.__init__).parameters else {}
+
+
+def usage_launch_patch(demo, app_key: str) -> None:
+    """On Gradio 6, add the counting tags to every demo.launch() call, wherever the app is launched from."""
+    import inspect
+    if "head" not in inspect.signature(gr.Blocks.launch).parameters:
+        return
+    original = demo.launch
+
+    def launch(*args, **kwargs):
+        kwargs["head"] = (kwargs.get("head") or "") + usage_head(app_key)
+        return original(*args, **kwargs)
+    demo.launch = launch
 
 # Shared video for all the AI agent apps: why AI agents, their benefits and safety, shown with Trust-Sentinel.
 # Set to "" to hide the panel. Uses youtube-nocookie.com so no tracking cookies are set until the viewer presses play.
