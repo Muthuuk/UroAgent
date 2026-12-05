@@ -114,6 +114,9 @@ def build_app(agent, patient=None, vision=None):
         with gr.Tabs(selected="home") as tabs:
             with gr.Tab("Home", id="home"):
                 gr.HTML(WELCOME_HTML)
+                if TOUR_VIDEO_ID:
+                    with gr.Accordion("▶ New here? Watch the guided tour (under 2 minutes)", open=True):
+                        gr.HTML(video_html(TOUR_VIDEO_ID, "UroAgent: guided tour"))
                 tiles = []
                 with gr.Row(equal_height=True):
                     for i, (tab_id, label) in enumerate(HOME_TILES[:3]):
@@ -225,6 +228,8 @@ FEEDBACK_FORM_URL = ("https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=a
 # Shared video for all the AI agent apps: why AI agents, their benefits and safety, shown with Trust-Sentinel.
 # Set to "" to hide the panel. Uses youtube-nocookie.com so no tracking cookies are set until the viewer presses play.
 WHY_AGENTS_VIDEO_ID = "k60rONKJUDI"
+# This app's own guided tour, shown open at the top of the Home tab ("" hides it).
+TOUR_VIDEO_ID = "A_hnulbpSDw"
 
 
 def video_html(video_id: str, title: str) -> str:
