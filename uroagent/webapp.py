@@ -1,4 +1,5 @@
 """Gradio web app for UroAgent: runs in Colab (share link) and on Hugging Face Spaces."""
+import pathlib
 import json
 import os
 import uuid
@@ -140,6 +141,8 @@ def build_app(agent, patient=None, vision=None):
                 psend.click(patient_chat, [pmsg, pbot, psession], [pbot, psession]).then(lambda: "", None, pmsg)
                 pmsg.submit(patient_chat, [pmsg, pbot, psession], [pbot, psession]).then(lambda: "", None, pmsg)
                 pclear.click(patient_new, None, [pbot, psession])
+            with gr.Tab("🩸 My blood tests", id="blood"):
+                bloodtest_panel("uroagent")
             with gr.Tab("Clinicians: ask UroAgent", id="clinician"):
                 with gr.Row():
                     with gr.Column(scale=3):
@@ -259,6 +262,34 @@ def usage_launch_patch(demo, app_key: str) -> None:
         kwargs["head"] = (kwargs.get("head") or "") + usage_head(app_key)
         return original(*args, **kwargs)
     demo.launch = launch
+
+
+# ---------------------------------------------------------------------------
+# My blood test results: a shared widget (bloodtests.js, next to this file) that reads a PDF or photo of a
+# blood test report, or typed numbers, and explains each result in plain English. It runs entirely in the
+# user's browser: the report is never uploaded to this server, saved or sent anywhere.
+_BLOODTESTS_JS = pathlib.Path(__file__).with_name("bloodtests.js")
+
+
+def bloodtest_head() -> str:
+    """The widget's script for the page head (empty if the file is missing, so the app still starts)."""
+    try:
+        code = _BLOODTESTS_JS.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    return "<script>" + code.replace("</script", "<\\/script") + "\nBloodTests.autoMount();</script>"
+
+
+def bloodtest_panel(app_key: str):
+    """Place the widget here; the script in the page head fills it in when it appears on screen."""
+    return gr.HTML(f'<div class="bt-root" data-app="{app_key}" style="--bt-accent:#B03A2E"></div>')
+
+
+_usage_head_counting = usage_head
+
+
+def usage_head(app_key: str) -> str:  # noqa: F811 - the counting tags plus the blood test widget
+    return _usage_head_counting(app_key) + bloodtest_head()
 
 # Shared video for all the AI agent apps: why AI agents, their benefits and safety, shown with Trust-Sentinel.
 # Set to "" to hide the panel. Uses youtube-nocookie.com so no tracking cookies are set until the viewer presses play.
