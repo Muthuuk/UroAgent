@@ -11,8 +11,25 @@
   ],
   "license": "MIT",
   "access_right": "open",
-  "keywords": ["AI agent", "agentic AI", "urology", "clinical decision support", "software engineering", "LangGraph", "Model Context Protocol", "explainable AI", "overactive bladder", "bladder pain syndrome", "urinary tract infection"],
+  "keywords": [
+    "AI agent",
+    "agentic AI",
+    "urology",
+    "clinical decision support",
+    "software engineering",
+    "LangGraph",
+    "Model Context Protocol",
+    "explainable AI",
+    "overactive bladder",
+    "bladder pain syndrome",
+    "urinary tract infection"
+  ],
   "related_identifiers": [
-    {"identifier": "https://huggingface.co/spaces/muthuuk/uroagent", "relation": "isSupplementedBy", "resource_type": "software"}
-  ]
+    {
+      "identifier": "https://huggingface.co/spaces/muthuuk/uroagent",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ],
+  "version": "0.3.0"
 }
